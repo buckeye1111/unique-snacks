@@ -455,6 +455,19 @@ body {
 }
 
 /* ========================================
+   DISCLAIMER FOOTER
+   ======================================== */
+.site-disclaimer {
+  font-family: Inter, sans-serif;
+  font-size: 0.58rem;
+  color: #C0BCB8;
+  text-align: center;
+  padding: 10px 24px 14px;
+  line-height: 1.6;
+  flex-shrink: 0;
+}
+
+/* ========================================
    MOBILE — shared
    ======================================== */
 @media (max-width: 680px) {
