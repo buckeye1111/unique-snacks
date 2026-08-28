@@ -7,6 +7,12 @@
   <link rel="stylesheet" href="styles.css" />
   <style>
     .stage { position: relative; }
+    .vm-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: top center;
+    }
     .stage-corner {
       position: absolute;
       bottom: 2rem;
@@ -625,6 +631,7 @@
     </div>
   </nav>
   <div class="stage">
+    <div class="vm-wrap">
     <div class="vm-title">Unique</div>
     <div class="vm">
 
@@ -706,6 +713,7 @@
 
     </div>
     <div class="vm-subtitle">Snacks</div>
+    </div><!-- /.vm-wrap -->
     <div class="stage-corner">
       <button class="suggest-btn suggest-trigger">↗ &nbsp;Suggest a snack</button>
       <p class="stage-note">Dedicated to every country I've called home — and to the quiet joy of wandering local supermarket aisles, discovering the snacks that make each place its own.</p>
@@ -1637,6 +1645,27 @@
         });
       });
     }
+  </script>
+
+  <script>
+    // Auto-scale the VM content so it always fits the viewport across all browsers
+    (function() {
+      const wrap  = document.querySelector('.vm-wrap');
+      const stage = document.querySelector('.stage');
+      if (!wrap || !stage) return;
+
+      function fit() {
+        wrap.style.transform = 'none';
+        const available = stage.clientHeight * 0.96;
+        const natural   = wrap.scrollHeight;
+        if (natural > available) {
+          wrap.style.transform = `scale(${available / natural})`;
+        }
+      }
+
+      fit();
+      window.addEventListener('resize', fit);
+    })();
   </script>
 </body>
 </html>
