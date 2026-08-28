@@ -1485,12 +1485,14 @@
         });
       }
 
+      let blobPromise = null;
+
       async function openShare() {
         sharePopup.classList.add('visible');
         capturedBlob = null;
         showLivePreview();
-        // Attempt blob generation in background (may fail if canvas is tainted in Chrome)
-        try { capturedBlob = await generateBlob(); } catch(_) {}
+        // Start blob generation immediately; share buttons await this promise
+        blobPromise = generateBlob().then(b => { capturedBlob = b; return b; }).catch(() => null);
       }
 
       document.getElementById('basketShareLib').addEventListener('click', openShare);
@@ -1502,6 +1504,12 @@
       shareClose.addEventListener('click', closeShare);
       sharePopup.addEventListener('click', e => { if (e.target === sharePopup) closeShare(); });
 
+      async function getBlob() {
+        // Wait for blob if still generating
+        if (!capturedBlob && blobPromise) await blobPromise;
+        return capturedBlob;
+      }
+
       function download() {
         if (!capturedBlob) return;
         const a = document.createElement('a');
@@ -1510,29 +1518,33 @@
         a.click();
       }
 
-      document.getElementById('sharePhoto').addEventListener('click', download);
+      document.getElementById('sharePhoto').addEventListener('click', async () => {
+        await getBlob();
+        download();
+      });
 
       document.getElementById('shareIG').addEventListener('click', async () => {
-        if (!capturedBlob) { window.open('https://www.instagram.com/', '_blank'); return; }
-        const file = new File([capturedBlob], 'my-snack-basket.png', { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try { await navigator.share({ files: [file], title: 'My Snack Basket' }); } catch(_) {}
-        } else {
-          download();
-          window.open('https://www.instagram.com/', '_blank');
+        const blob = await getBlob();
+        if (blob && navigator.canShare) {
+          const file = new File([blob], 'my-snack-basket.png', { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            try { await navigator.share({ files: [file], title: 'My Snack Basket' }); } catch(_) {}
+            return;
+          }
         }
+        // Fallback: download + open Instagram
+        download();
+        window.open('https://www.instagram.com/', '_blank');
       });
 
       document.getElementById('shareIMsg').addEventListener('click', async () => {
-        if (!capturedBlob) {
-          const a = document.createElement('a'); a.href = 'imessage://'; a.click(); return;
-        }
-        const file = new File([capturedBlob], 'my-snack-basket.png', { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try { await navigator.share({ files: [file], title: 'My Snack Basket' }); } catch(_) {}
-        } else {
-          download();
-          const a = document.createElement('a'); a.href = 'imessage://'; a.click();
+        const blob = await getBlob();
+        if (blob && navigator.canShare) {
+          const file = new File([blob], 'my-snack-basket.png', { type: 'image/png' });
+          if (navigator.canShare({ files: [file] })) {
+            try { await navigator.share({ files: [file], title: 'My Snack Basket' }); } catch(_) {}
+            return;
+          }
         }
       });
     })();
