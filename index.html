@@ -616,17 +616,8 @@
 
     /* ---- Mobile ---- */
     @media (max-width: 680px) {
-      /* VM page: hide dedication, reposition suggest */
-      .stage-corner {
-        bottom: auto;
-        top: auto;
-        left: 50%;
-        transform: translateX(-50%);
-        align-items: center;
-        width: 100%;
-        padding: 0 16px;
-      }
-      .stage-note { display: none; }
+      /* VM page: hide the corner entirely on mobile — not enough room */
+      .stage-corner { display: none; }
 
       /* Basket page: stack vertically */
       #basketView { flex-direction: column; }
@@ -1708,15 +1699,18 @@
 
       function fit() {
         wrap.style.transform = 'none';
-        const available = stage.clientHeight * 0.96;
+        const available = stage.clientHeight * 0.94;
         const natural   = wrap.scrollHeight;
         if (natural > available) {
           wrap.style.transform = `scale(${available / natural})`;
         }
       }
 
-      fit();
-      window.addEventListener('resize', fit);
+      // Run after fonts load so IAmSeventeen is measured correctly
+      document.fonts.ready.then(() => {
+        fit();
+        window.addEventListener('resize', fit);
+      });
     })();
   </script>
 </body>
