@@ -453,3 +453,28 @@ body {
   border-radius: 0 0 6px 6px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.14);
 }
+
+/* ========================================
+   MOBILE — shared
+   ======================================== */
+@media (max-width: 680px) {
+  .topbar {
+    padding: 10px 16px;
+  }
+  .topbar-brand {
+    font-size: 1.4rem;
+  }
+  .topbar-right {
+    gap: 10px;
+  }
+  .nav-option {
+    padding: 7px 14px;
+    font-size: 0.8rem;
+  }
+  .country-bar {
+    gap: 14px;
+  }
+  .country-opt {
+    font-size: 0.72rem;
+  }
+}

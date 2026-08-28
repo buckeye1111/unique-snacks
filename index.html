@@ -613,6 +613,58 @@
       z-index: 21;
     }
     .basket-snack-wrap.selected .basket-resize-handle { display: block; }
+
+    /* ---- Mobile ---- */
+    @media (max-width: 680px) {
+      /* VM page: hide dedication, reposition suggest */
+      .stage-corner {
+        bottom: auto;
+        top: auto;
+        left: 50%;
+        transform: translateX(-50%);
+        align-items: center;
+        width: 100%;
+        padding: 0 16px;
+      }
+      .stage-note { display: none; }
+
+      /* Basket page: stack vertically */
+      #basketView { flex-direction: column; }
+      #basketView.active { display: flex; }
+
+      .lib-panel {
+        width: 100%;
+        height: 240px;
+        flex-shrink: 0;
+        margin: 0;
+        border-radius: 20px 20px 0 0;
+        box-shadow: 0 -4px 24px rgba(0,0,0,0.10);
+      }
+      .lib-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .lib-footer { padding: 8px 16px 12px; }
+
+      .basket-canvas {
+        flex: 1;
+        min-height: 0;
+        padding-top: 8px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+      }
+      .basket-stage {
+        transform: scale(0.72);
+        transform-origin: top center;
+        margin-bottom: -112px; /* reclaim space lost to scale: 398*(1-0.72) */
+      }
+      .basket-below { margin-top: 4px; }
+
+      /* Basket share popup */
+      .share-card { width: calc(100vw - 32px); }
+    }
   </style>
 </head>
 <body>
