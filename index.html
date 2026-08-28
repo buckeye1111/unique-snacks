@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unique Snacks</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .stage { position: relative; }
+    .stage-corner {
+      position: absolute;
+      bottom: 2rem;
+      left: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .suggest-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #90BDD9;
+      color: #fff;
+      font-family: Inter, sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 20px;
+      width: fit-content;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+      transition: background 0.2s;
+      cursor: pointer;
+      border: none;
+    }
+    .suggest-btn:hover { background: #7DAFC8; }
+
+    /* Suggest popup */
+    .suggest-popup {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(44,42,40,0.45);
+      backdrop-filter: blur(6px);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .suggest-popup.visible { opacity: 1; pointer-events: all; }
+    .suggest-card {
+      background: #EDEBE9;
+      border-radius: 20px;
+      padding: 32px 36px 28px;
+      width: 340px;
+      display: flex; flex-direction: column; gap: 6px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.7);
+      transform: scale(0.88);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .suggest-popup.visible .suggest-card { transform: scale(1); }
+    .suggest-card-title {
+      font-family: 'IAmSeventeen', sans-serif;
+      font-size: 1.3rem;
+      color: #2C2A28;
+      margin-bottom: 4px;
+    }
+    .suggest-card-sub {
+      font-family: Inter, sans-serif;
+      font-size: 0.65rem;
+      color: #9A9690;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .suggest-field {
+      display: flex; flex-direction: column; gap: 5px;
+      margin-bottom: 10px;
+    }
+    .suggest-label {
+      font-family: Inter, sans-serif;
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #9A9690;
+    }
+    .suggest-input {
+      background: rgba(255,255,255,0.75);
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: Inter, sans-serif;
+      font-size: 0.78rem;
+      color: #2C2A28;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .suggest-input::placeholder { color: #C0BCB8; }
+    .suggest-input:focus { border-color: #90BDD9; }
+    .suggest-submit {
+      margin-top: 8px;
+      background: #2C2A28;
+      color: #F0EDE9;
+      font-family: Inter, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .suggest-submit:hover { background: #444240; }
+    .suggest-submit:disabled { background: #C8C4C0; cursor: default; }
+    .suggest-success {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 0 8px;
+      text-align: center;
+    }
+    .suggest-success-icon { font-size: 2rem; }
+    .suggest-success-text {
+      font-family: Inter, sans-serif;
+      font-size: 0.75rem;
+      color: #6A6660;
+      line-height: 1.6;
+    }
+    .suggest-close {
+      margin-top: 12px;
+      font-family: Inter, sans-serif; font-size: 0.7rem;
+      color: #B0ACA8; cursor: pointer; letter-spacing: 0.06em;
+      background: none; border: none; padding: 4px 8px;
+    }
+    .suggest-close:hover { color: #2C2A28; }
+    .stage-note {
+      font-family: Inter, sans-serif;
+      font-style: italic;
+      font-size: 0.72rem;
+      color: #6A6660;
+      max-width: 210px;
+      line-height: 1.75;
+      letter-spacing: 0.01em;
+      margin: 0;
+    }
+    .vm-push { cursor: default; transition: background 0.3s, box-shadow 0.3s, color 0.3s; }
+    .vm-push.push-ready {
+      background: #D8EED8;
+      color: #2A6A2A;
+      cursor: pointer;
+      animation: pushPulse 1.2s ease-in-out infinite;
+    }
+    @keyframes pushPulse {
+      0%,100% { box-shadow: inset 0 3px 10px rgba(0,0,0,0.06), 0 0 4px 1px rgba(80,180,80,0.3), 0 1px 0 rgba(255,255,255,0.7); }
+      50%      { box-shadow: inset 0 3px 10px rgba(0,0,0,0.06), 0 0 14px 5px rgba(80,180,80,0.55), 0 1px 0 rgba(255,255,255,0.7); }
+    }
+    .vm-push.push-ready:active { transform: scaleY(0.94); }
+
+    .snack-popup {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(44,42,40,0.45);
+      backdrop-filter: blur(6px);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .snack-popup.visible { opacity: 1; pointer-events: all; }
+    .snack-popup-card {
+      background: #EDEBE9;
+      border-radius: 20px;
+      padding: 36px 40px 28px;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.7);
+      transform: scale(0.85);
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .snack-popup.visible .snack-popup-card { transform: scale(1); }
+    .snack-popup-img { width: 180px; height: 180px; object-fit: contain; }
+    .snack-popup-brand {
+      font-family: Inter, sans-serif;
+      font-size: 0.65rem; font-weight: 600; letter-spacing: 0.14em;
+      text-transform: uppercase; color: #90BDD9;
+    }
+    .snack-popup-name {
+      font-family: 'IAmSeventeen', sans-serif;
+      font-size: 1.5rem; color: #2C2A28; text-align: center; line-height: 1.2;
+    }
+    .snack-popup-country {
+      font-family: Inter, sans-serif;
+      font-size: 0.65rem; font-weight: 600; letter-spacing: 0.18em;
+      text-transform: uppercase; color: #9A9690;
+    }
+    .snack-popup-close {
+      margin-top: 4px;
+      font-family: Inter, sans-serif; font-size: 0.72rem; font-weight: 500;
+      color: #B0ACA8; cursor: pointer; letter-spacing: 0.06em;
+      background: none; border: none; padding: 4px 8px;
+    }
+    .snack-popup-close:hover { color: #2C2A28; }
+
+    /* Basket view */
+    #basketView {
+      display: none;
+      flex: 1;
+      gap: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    #basketView.active { display: flex; }
+    .stage.hidden { display: none; }
+
+    /* ---- Library sidebar ---- */
+    .lib-panel {
+      width: 236px;
+      flex-shrink: 0;
+      background: #EDEBE9;
+      border-radius: 16px;
+      margin: 0 0 1rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 6px 10px 32px rgba(140,128,118,0.22), 0 2px 8px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.75);
+    }
+    .lib-top {
+      padding: 18px 16px 12px;
+      border-bottom: 1px solid rgba(0,0,0,0.07);
+    }
+    .lib-header {
+      font-family: Inter, sans-serif;
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: #9A9690;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .lib-search {
+      width: 100%;
+      background: rgba(255,255,255,0.7);
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: Inter, sans-serif;
+      font-size: 0.75rem;
+      color: #2C2A28;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .lib-search::placeholder { color: #B0ACA8; }
+    .lib-search:focus { border-color: #90BDD9; }
+    .lib-filters {
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid rgba(0,0,0,0.07);
+    }
+    .lib-chip {
+      font-family: Inter, sans-serif;
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: #6A6660;
+      background: rgba(255,255,255,0.55);
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 20px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .lib-chip:hover { background: rgba(255,255,255,0.85); }
+    .lib-chip.active {
+      background: #2C2A28;
+      color: #F0EDE9;
+      border-color: #2C2A28;
+    }
+    .lib-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 12px;
+      overflow-y: auto;
+      flex: 1;
+      align-content: start;
+      align-items: start;
+    }
+    .lib-grid::-webkit-scrollbar { width: 3px; }
+    .lib-grid::-webkit-scrollbar-track { background: transparent; }
+    .lib-grid::-webkit-scrollbar-thumb { background: #C8C4C0; border-radius: 2px; }
+    .lib-item {
+      background: #F3F2F0;
+      border-radius: 10px;
+      padding: 10px 6px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      border: 1.5px solid transparent;
+      user-select: none;
+    }
+    .lib-item:hover { transform: scale(1.03); box-shadow: 0 4px 14px rgba(0,0,0,0.10); }
+    .lib-item.in-basket { border-color: #90BDD9; background: #EBF3F9; }
+    .lib-item img { width: 64px; height: 68px; object-fit: contain; }
+    .lib-item-name {
+      font-family: Inter, sans-serif;
+      font-size: 0.5rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #6A6660;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .lib-footer {
+      padding: 12px 16px 16px;
+      border-top: 1px solid rgba(0,0,0,0.07);
+      flex-shrink: 0;
+    }
+    .lib-empty {
+      grid-column: 1/-1;
+      font-family: Inter, sans-serif;
+      font-size: 0.7rem;
+      color: #C0BCB8;
+      text-align: center;
+      line-height: 1.8;
+      padding: 24px 4px;
+    }
+
+    /* ---- Basket canvas ---- */
+    .basket-canvas {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding-top: 48px;
+    }
+    .basket-caption {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .basket-caption-title {
+      font-family: Inter, sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #2C2A28;
+    }
+    .basket-caption-sub {
+      font-family: Inter, sans-serif;
+      font-size: 0.68rem;
+      color: #9A9690;
+      margin-top: 5px;
+    }
+    .basket-below {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .basket-clear-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.7);
+      border: 1px solid rgba(0,0,0,0.1);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.25s;
+      flex-shrink: 0;
+    }
+    .basket-clear-btn:hover { background: rgba(255,255,255,0.95); }
+    .basket-clear-btn:active { transform: scale(0.88); }
+    .basket-clear-btn svg { width: 18px; height: 18px; }
+    .basket-share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #90BDD9;
+      color: #fff;
+      font-family: Inter, sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      transition: background 0.2s;
+    }
+    .basket-share-btn:hover { background: #7DAFC8; }
+
+    /* Share popup */
+    .share-popup {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(44,42,40,0.45);
+      backdrop-filter: blur(6px);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .share-popup.visible { opacity: 1; pointer-events: all; }
+    .share-card {
+      background: #EDEBE9;
+      border-radius: 20px;
+      padding: 28px 32px 24px;
+      width: 300px;
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.7);
+      transform: scale(0.88);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .share-popup.visible .share-card { transform: scale(1); }
+    .share-card-title {
+      font-family: 'IAmSeventeen', sans-serif;
+      font-size: 1.2rem;
+      color: #2C2A28;
+      align-self: flex-start;
+    }
+    .share-preview-placeholder {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 12px;
+      background: #E8E4E0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Inter, sans-serif;
+      font-size: 0.7rem;
+      color: #B0ACA8;
+      overflow: hidden;
+      position: relative;
+    }
+    .basket-clone { filter: none !important; }
+    .basket-clone .basket-snack-wrap { cursor: default !important; }
+    .basket-clone * { animation: none !important; }
+    .share-preview {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 12px;
+      display: block;
+    }
+    .share-options {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      justify-content: center;
+    }
+    .share-opt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .share-opt-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      transition: transform 0.15s;
+    }
+    .share-opt:hover .share-opt-icon { transform: scale(1.08); }
+    .share-opt-label {
+      font-family: Inter, sans-serif;
+      font-size: 0.58rem;
+      color: #6A6660;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+    .share-close {
+      font-family: Inter, sans-serif; font-size: 0.7rem;
+      color: #B0ACA8; cursor: pointer; letter-spacing: 0.06em;
+      background: none; border: none; padding: 4px 8px;
+    }
+    .share-close:hover { color: #2C2A28; }
+    .basket-stage.drag-over {
+      filter: drop-shadow(0 12px 28px rgba(0,0,0,0.18)) drop-shadow(0 0 18px rgba(144,189,217,0.55));
+    }
+    .basket-stage {
+      position: relative;
+      width: 300px;
+      height: 398px;
+      filter: drop-shadow(0 12px 28px rgba(0,0,0,0.18));
+    }
+    .basket-img {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: contain;
+      z-index: 1;
+      pointer-events: none;
+      transform: translateY(20px);
+    }
+    .basket-snacks-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      overflow: visible;
+    }
+    .basket-snack-wrap {
+      position: absolute;
+      cursor: move;
+      user-select: none;
+      pointer-events: all;
+    }
+    @keyframes snackPop {
+      0%   { transform: scale(0.3); opacity: 0; }
+      65%  { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+    .basket-snack-img {
+      display: block;
+      width: 100px;
+      height: 108px;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.28));
+    }
+    .snack-new .basket-snack-img {
+      animation: snackPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .basket-snack-dashed {
+      display: none;
+      position: absolute;
+      inset: -6px;
+      border: 1.5px dashed rgba(200,190,100,0.78);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+    .basket-snack-wrap.selected .basket-snack-dashed { display: block; }
+    .basket-snack-toolbar {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(40,38,36,0.88);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      padding: 5px 10px;
+      gap: 4px;
+      align-items: center;
+      z-index: 20;
+      white-space: nowrap;
+    }
+    .basket-snack-wrap.selected .basket-snack-toolbar { display: flex; }
+    .basket-tool-btn {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.8);
+      cursor: pointer;
+      font-size: 0.82rem;
+      padding: 3px 5px;
+      line-height: 1;
+      transition: color 0.15s;
+    }
+    .basket-tool-btn:hover { color: #fff; }
+    .basket-tool-sep {
+      width: 1px;
+      height: 12px;
+      background: rgba(255,255,255,0.15);
+    }
+    .basket-rotate-handle {
+      display: none;
+      position: absolute;
+      top: -12px;
+      right: -12px;
+      width: 22px;
+      height: 22px;
+      background: #D4C050;
+      border-radius: 50%;
+      cursor: grab;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      color: rgba(0,0,0,0.55);
+      z-index: 21;
+    }
+    .basket-snack-wrap.selected .basket-rotate-handle { display: flex; }
+    .basket-resize-handle {
+      display: none;
+      position: absolute;
+      bottom: -7px;
+      right: -7px;
+      width: 13px;
+      height: 13px;
+      background: #E8D89A;
+      border-radius: 50%;
+      cursor: se-resize;
+      z-index: 21;
+    }
+    .basket-snack-wrap.selected .basket-resize-handle { display: block; }
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-brand" id="topbarBrand" style="visibility:hidden">Unique Snacks</div>
+    <div class="topbar-right">
+      <div class="nav-slider-track">
+        <div class="nav-slider-indicator"></div>
+        <button class="nav-option active" data-href="index.html">Machine</button>
+        <button class="nav-option" data-href="collection.html">Collection</button>
+      </div>
+      <div class="country-bar">
+        <button class="country-opt active">Vending Machine</button>
+        <button class="country-opt">Basket</button>
+      </div>
+    </div>
+  </nav>
+  <div class="stage">
+    <div class="vm-title">Unique</div>
+    <div class="vm">
+
+      <div class="vm-main">
+
+        <!-- LEFT: glass display -->
+        <div class="vm-left">
+          <div class="vm-glass">
+
+            <div class="shelf">
+              <div class="shelf-products">
+                <div class="shelf-slot"><img class="product-img" src="images/COUNTRY%20SNACKS/originals/australia/timtam-black-forest-gelato-messina.png" alt="Tim Tam" /></div>
+                <div class="shelf-slot"><img class="product-img" src="images/COUNTRY%20SNACKS/originals/australia/cheezels-original-cheese.png" alt="Cheezels" /></div>
+                <div class="shelf-slot"><img class="product-img" src="images/COUNTRY%20SNACKS/originals/australia/smiths-lamington-limited-edition.png" alt="Smith's" /></div>
+                <div class="shelf-slot"><img class="product-img" src="images/COUNTRY%20SNACKS/originals/australia/ccs-fourntwenty-meat-pie.png" alt="CC's" /></div>
+              </div>
+              <div class="shelf-rail"></div>
+            </div>
+
+            <div class="shelf">
+              <div class="shelf-products">
+                <div class="shelf-slot"><img class="product-img" src="images/COUNTRY%20SNACKS/originals/indonesia/kopiko-coffee.png" alt="Kopiko" /></div>
+                <div class="shelf-slot"><img class="product-img" src="images/COUNTRY%20SNACKS/originals/indonesia/indomie-mi-goreng-rendang.png" alt="Indomie" /></div>
+                <div class="shelf-slot"><img class="product-img" src="images/COUNTRY%20SNACKS/originals/indonesia/chitato-indomie-goreng.png" alt="Chitato" /></div>
+                <div class="shelf-slot"><img class="product-img" src="images/COUNTRY%20SNACKS/originals/indonesia/astro-goods-keripik-singkong-balado.png" alt="Keripik" /></div>
+              </div>
+              <div class="shelf-rail"></div>
+            </div>
+
+            <div class="shelf">
+              <div class="shelf-products">
+                <div class="shelf-slot"><img class="product-img" src="images/COUNTRY%20SNACKS/originals/singapore/fairprice-black-pepper-crab-potato-chips.png" alt="Black Pepper Crab" /></div>
+                <div class="shelf-slot"><img class="product-img" src="images/COUNTRY%20SNACKS/originals/singapore/fragrance-crispy-fish-skin-original.png" alt="Fish Skin" /></div>
+                <div class="shelf-slot"><img class="product-img" src="images/COUNTRY%20SNACKS/originals/singapore/feast-singapore-laksa-potato-chips.png" alt="Singapore Laksa" /></div>
+                <div class="shelf-slot"><img class="product-img" src="images/COUNTRY%20SNACKS/originals/singapore/calbee-singapore-chilli-crab-potato-chips.png" alt="Chilli Crab" /></div>
+              </div>
+              <div class="shelf-rail"></div>
+            </div>
+
+            <div class="shelf">
+              <div class="shelf-products">
+                <div class="shelf-slot"><img class="product-img" src="images/COUNTRY%20SNACKS/originals/taiwan/calbee-braised-pork-rice-potato-chips.png" alt="Calbee" /></div>
+                <div class="shelf-slot"><img class="product-img" src="images/COUNTRY%20SNACKS/originals/taiwan/hsia-wei-hsien-shrimp-strips-original.png" alt="Shrimp Strips" /></div>
+                <div class="shelf-slot"><img class="product-img" src="images/COUNTRY%20SNACKS/originals/USA/lays-southern-biscuits-gravy.png" alt="Lay's Biscuits" /></div>
+                <div class="shelf-slot"><img class="product-img" src="images/COUNTRY%20SNACKS/originals/USA/lays-cappuccino.png" alt="Lay's Cappuccino" /></div>
+              </div>
+              <div class="shelf-rail"></div>
+            </div>
+
+          </div>
+
+          <div class="vm-push-wrap">
+            <div class="vm-push">PUSH</div>
+          </div>
+        </div>
+
+        <!-- RIGHT: control panel -->
+        <div class="vm-panel">
+          <div class="vm-bar"></div>
+          <div class="vm-gacha">
+            <div class="vm-insert-label">INSERT TOKEN</div>
+            <div class="vm-coin-slot">
+              <div class="vm-coin-slit"></div>
+            </div>
+            <div class="vm-knob">
+              <div class="vm-knob-slit"></div>
+            </div>
+          </div>
+          <div class="vm-bar"></div>
+          <div class="vm-square"></div>
+        </div>
+
+      </div>
+
+      <div class="vm-feet">
+        <div class="vm-foot"></div>
+        <div class="vm-foot"></div>
+      </div>
+
+    </div>
+    <div class="vm-subtitle">Snacks</div>
+    <div class="stage-corner">
+      <button class="suggest-btn suggest-trigger">↗ &nbsp;Suggest a snack</button>
+      <p class="stage-note">Dedicated to every country I've called home — and to the quiet joy of wandering local supermarket aisles, discovering the snacks that make each place its own.</p>
+    </div>
+  </div>
+
+  <!-- Basket view -->
+  <div id="basketView">
+    <!-- Left: Snack Library -->
+    <div class="lib-panel">
+      <div class="lib-top">
+        <div class="lib-header">Snack Library</div>
+        <input class="lib-search" id="libSearch" type="text" placeholder="Search snacks..." />
+      </div>
+      <div class="lib-filters" id="libFilters">
+        <button class="lib-chip active" data-country="All">All</button>
+        <button class="lib-chip" data-country="Australia">Australia</button>
+        <button class="lib-chip" data-country="Indonesia">Indonesia</button>
+        <button class="lib-chip" data-country="Singapore">Singapore</button>
+        <button class="lib-chip" data-country="Taiwan">Taiwan</button>
+        <button class="lib-chip" data-country="USA">USA</button>
+      </div>
+      <div class="lib-grid" id="libGrid">
+        <div class="lib-empty" id="libEmpty">Unlock snacks<br>from the machine!</div>
+      </div>
+      <div class="lib-footer">
+        <button class="basket-share-btn" id="basketShareLib" style="width:100%;justify-content:center;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          Share with friends
+        </button>
+      </div>
+    </div>
+    <!-- Right: Wire basket canvas -->
+    <div class="basket-canvas">
+      <div class="basket-caption">
+        <div class="basket-caption-title">Drag snacks onto the basket</div>
+        <div class="basket-caption-sub">or click to add snacks into the basket!</div>
+      </div>
+      <div class="basket-stage">
+
+        <!-- LAYER 1: snacks (behind basket image) -->
+        <div class="basket-snacks-layer" id="basketSnacksLayer"></div>
+
+        <!-- LAYER 2: real basket photo on top — white bg disappears via multiply -->
+        <img class="basket-img" src="images/carepackage.png" alt="basket" />
+
+      </div>
+      <div class="basket-below">
+        <button class="basket-clear-btn" id="basketClear" title="Clear basket">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#6A6660" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"/>
+            <path d="M3.51 15a9 9 0 1 0 .49-4.95"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const indicator = document.querySelector('.nav-slider-indicator');
+    const options = [...document.querySelectorAll('.nav-option')];
+
+    function moveIndicator(opt) {
+      indicator.style.left = options.indexOf(opt) === 0 ? '0' : '50%';
+    }
+
+    const active = document.querySelector('.nav-option.active');
+    if (active) moveIndicator(active);
+
+    options.forEach(opt => {
+      opt.addEventListener('click', () => {
+        moveIndicator(opt);
+        options.forEach(o => o.classList.remove('active'));
+        opt.classList.add('active');
+        const href = opt.dataset.href;
+        if (href) setTimeout(() => window.location.href = href, 260);
+      });
+    });
+
+    // Vending Machine / Basket sub-tab toggle
+    const subOpts    = [...document.querySelectorAll('.country-opt')];
+    const stage      = document.querySelector('.stage');
+    const bView      = document.getElementById('basketView');
+    const topBrand   = document.getElementById('topbarBrand');
+    subOpts.forEach(btn => {
+      btn.addEventListener('click', () => {
+        subOpts.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const isBasket = btn.textContent.trim() === 'Basket';
+        stage.classList.toggle('hidden', isBasket);
+        bView.classList.toggle('active', isBasket);
+        topBrand.style.visibility = isBasket ? 'visible' : 'hidden';
+        // Coin is rendered after this script — query it lazily
+        const coin = document.getElementById('draggableCoin');
+        if (coin) coin.style.display = isBasket ? 'none' : '';
+        if (isBasket) renderLibrary();
+      });
+    });
+  </script>
+  <!-- Snack popup -->
+  <div class="snack-popup" id="snackPopup">
+    <div class="snack-popup-card">
+      <img class="snack-popup-img" id="popupImg" src="" alt="" />
+      <div class="snack-popup-brand" id="popupBrand"></div>
+      <div class="snack-popup-name" id="popupName"></div>
+      <div class="snack-popup-country" id="popupCountry"></div>
+      <button class="snack-popup-close" id="popupClose">tap to close</button>
+    </div>
+  </div>
+
+  <div class="coin-drag" id="draggableCoin">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="coinShadow">
+          <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="rgba(0,0,0,0.28)"/>
+        </filter>
+      </defs>
+      <circle cx="50" cy="50" r="47" fill="#D4A200" filter="url(#coinShadow)"/>
+      <circle cx="50" cy="50" r="47" fill="#E8B800"/>
+      <circle cx="50" cy="50" r="36" fill="#FFD000"/>
+      <circle cx="50" cy="50" r="36" fill="none" stroke="rgba(0,0,0,0.06)" stroke-width="2"/>
+    </svg>
+  </div>
+  <script>
+    (function() {
+      const coin    = document.getElementById('draggableCoin');
+      const slot    = document.querySelector('.vm-coin-slot');
+      const pushEl  = document.querySelector('.vm-push');
+      const popup   = document.getElementById('snackPopup');
+      const popImg    = document.getElementById('popupImg');
+      const popBrand  = document.getElementById('popupBrand');
+      const popName   = document.getElementById('popupName');
+      const popCtry   = document.getElementById('popupCountry');
+      const popClose= document.getElementById('popupClose');
+      let dragging = false, ghost = null, coinInserted = false;
+
+      // Snack data matching shelf order
+      // Clear stale library if image paths changed
+      if (localStorage.getItem('us_lib_v') !== '3') {
+        localStorage.removeItem('us_library');
+        localStorage.setItem('us_lib_v', '3');
+      }
+
+      const snacks = [
+        // Australia
+        { src:'images/COUNTRY%20SNACKS/originals/australia/timtam-black-forest-gelato-messina.png', name:'Tim Tam Black Forest', brand:"Arnott's Tim Tam", flavor:'Black Forest Gelato Messina', country:'Australia' },
+        { src:'images/COUNTRY%20SNACKS/originals/australia/cheezels-original-cheese.png', name:'Cheezels', brand:'Cheezels', flavor:'Original Cheese', country:'Australia' },
+        { src:'images/COUNTRY%20SNACKS/originals/australia/smiths-lamington-limited-edition.png', name:"Smith's Lamington", brand:"Smith's", flavor:'Lamington', country:'Australia' },
+        { src:'images/COUNTRY%20SNACKS/originals/australia/smiths-chicken.png', name:"Smith's Chicken", brand:"Smith's", flavor:'Chicken', country:'Australia' },
+        { src:'images/COUNTRY%20SNACKS/originals/australia/ccs-fourntwenty-meat-pie.png', name:"CC's Meat Pie", brand:"CC's x Four'N Twenty", flavor:'Classic Meat Pie', country:'Australia' },
+        { src:'images/COUNTRY%20SNACKS/originals/australia/burger-rings.png', name:'Burger Rings', brand:'Burger Rings', flavor:'Big Burger', country:'Australia' },
+        { src:'images/COUNTRY%20SNACKS/originals/australia/arnotts-shapes-chicken-crimpy.png', name:'Shapes Chicken Crimpy', brand:"Arnott's", flavor:'Chicken Crimpy', country:'Australia' },
+        { src:'images/COUNTRY%20SNACKS/originals/australia/arnotts-shapes-vegemite-cheese.png', name:'Shapes Vegemite & Cheese', brand:"Arnott's", flavor:'Vegemite & Cheese', country:'Australia' },
+        { src:'images/COUNTRY%20SNACKS/originals/australia/jumpys-salt-vinegar.png', name:"Jumpy's Salt & Vinegar", brand:"Jumpy's", flavor:'Salt & Vinegar', country:'Australia' },
+        { src:'images/COUNTRY%20SNACKS/originals/australia/uncle-tobys-lesnak-cheesy-vegemite.png', name:'Le Snak Cheesy Vegemite', brand:'Uncle Tobys', flavor:'Cheesy Vegemite', country:'Australia' },
+        // Indonesia
+        { src:'images/COUNTRY%20SNACKS/originals/indonesia/kopiko-coffee.png', name:'Kopiko', brand:'Kopiko', flavor:'Coffee Candy', country:'Indonesia' },
+        { src:'images/COUNTRY%20SNACKS/originals/indonesia/indomie-mi-goreng-rendang.png', name:'Indomie Rendang', brand:'Indomie', flavor:'Mi Goreng Rendang', country:'Indonesia' },
+        { src:'images/COUNTRY%20SNACKS/originals/indonesia/indomie-premium-curly-fried-noodle-salted-egg.png', name:'Indomie Salted Egg', brand:'Indomie', flavor:'Curly Fried Noodle Salted Egg', country:'Indonesia' },
+        { src:'images/COUNTRY%20SNACKS/originals/indonesia/chitato-indomie-goreng.png', name:'Chitato', brand:'Chitato', flavor:'Mi Goreng', country:'Indonesia' },
+        { src:'images/COUNTRY%20SNACKS/originals/indonesia/astro-goods-keripik-singkong-balado.png', name:'Keripik Singkong', brand:'Astro Goods', flavor:'Balado', country:'Indonesia' },
+        { src:'images/COUNTRY%20SNACKS/originals/indonesia/feast-beef-rendang-potato-chips.png', name:'Beef Rendang Chips', brand:'Feast', flavor:'Beef Rendang', country:'Indonesia' },
+        { src:'images/COUNTRY%20SNACKS/originals/indonesia/dodol-durian.png', name:'Dodol Durian', brand:'Dodol', flavor:'Durian', country:'Indonesia' },
+        { src:'images/COUNTRY%20SNACKS/originals/indonesia/narata-keripik-salak.png', name:'Keripik Salak', brand:'Narata', flavor:'Snake Fruit', country:'Indonesia' },
+        { src:'images/COUNTRY%20SNACKS/originals/indonesia/qsnack-charcoal-jengkol-chips.png', name:'Charcoal Jengkol Chips', brand:'QSnack', flavor:'Charcoal Jengkol', country:'Indonesia' },
+        { src:'images/COUNTRY%20SNACKS/originals/indonesia/roni-crispy-macaroni-extra-spicy.png', name:'Crispy Macaroni', brand:'Roni', flavor:'Extra Spicy', country:'Indonesia' },
+        { src:'images/COUNTRY%20SNACKS/originals/indonesia/woh-tempeh-chips.png', name:'Tempeh Chips', brand:'Woh', flavor:'Original', country:'Indonesia' },
+        // Singapore
+        { src:'images/COUNTRY%20SNACKS/originals/singapore/fairprice-black-pepper-crab-potato-chips.png', name:'Black Pepper Crab', brand:'FairPrice', flavor:'Black Pepper Crab', country:'Singapore' },
+        { src:'images/COUNTRY%20SNACKS/originals/singapore/calbee-singapore-chilli-crab-potato-chips.png', name:'Chilli Crab', brand:'Calbee', flavor:'Chilli Crab', country:'Singapore' },
+        { src:'images/COUNTRY%20SNACKS/originals/singapore/feast-singapore-laksa-potato-chips.png', name:'Singapore Laksa', brand:'Feast', flavor:'Singapore Laksa', country:'Singapore' },
+        { src:'images/COUNTRY%20SNACKS/originals/singapore/fragrance-crispy-fish-skin-original.png', name:'Crispy Fish Skin', brand:'Fragrance', flavor:'Original', country:'Singapore' },
+        { src:'images/COUNTRY%20SNACKS/originals/singapore/crustys-singapore-chicken-rice-potato-chips.png', name:'Chicken Rice Chips', brand:"Crusty's", flavor:'Singapore Chicken Rice', country:'Singapore' },
+        { src:'images/COUNTRY%20SNACKS/originals/singapore/feast-hainanese-chicken-rice-potato-chips.png', name:'Hainanese Chicken Rice', brand:'Feast', flavor:'Hainanese Chicken Rice', country:'Singapore' },
+        { src:'images/COUNTRY%20SNACKS/originals/singapore/fairprice-nonya-prawn-rolls.png', name:'Nonya Prawn Rolls', brand:'FairPrice', flavor:'Nonya Prawn', country:'Singapore' },
+        { src:'images/COUNTRY%20SNACKS/originals/singapore/kantin-lab-nasi-lemak-potato-chips.png', name:'Nasi Lemak Chips', brand:'Kantin Lab', flavor:'Nasi Lemak', country:'Singapore' },
+        { src:'images/COUNTRY%20SNACKS/originals/singapore/nonya-empire-extra-spicy-shrimp-roll.png', name:'Spicy Shrimp Roll', brand:'Nonya Empire', flavor:'Extra Spicy', country:'Singapore' },
+        { src:'images/COUNTRY%20SNACKS/originals/singapore/pastry-hut-sambal-peanut-anchovies-tapioca-chips.png', name:'Sambal Peanut Tapioca', brand:'Pastry Hut', flavor:'Sambal Peanut Anchovies', country:'Singapore' },
+        { src:'images/COUNTRY%20SNACKS/originals/singapore/premium-anchovies-fillet-ikan-bilis.png', name:'Ikan Bilis', brand:'Premium', flavor:'Anchovies Fillet', country:'Singapore' },
+        { src:'images/COUNTRY%20SNACKS/originals/singapore/regent-pandan-cake.png', name:'Pandan Cake', brand:'Regent', flavor:'Pandan', country:'Singapore' },
+        // Taiwan
+        { src:'images/COUNTRY%20SNACKS/originals/taiwan/calbee-braised-pork-rice-potato-chips.png', name:'Braised Pork Rice', brand:'Calbee', flavor:'Braised Pork Rice', country:'Taiwan' },
+        { src:'images/COUNTRY%20SNACKS/originals/taiwan/hsia-wei-hsien-shrimp-strips-original.png', name:'Shrimp Strips', brand:'Hsia Wei Hsien', flavor:'Original', country:'Taiwan' },
+        { src:'images/COUNTRY%20SNACKS/originals/taiwan/doritos-century-egg.png', name:'Century Egg Doritos', brand:'Doritos', flavor:'Century Egg', country:'Taiwan' },
+        { src:'images/COUNTRY%20SNACKS/originals/taiwan/doritos-coriander.png', name:'Coriander Doritos', brand:'Doritos', flavor:'Coriander', country:'Taiwan' },
+        { src:'images/COUNTRY%20SNACKS/originals/taiwan/doritos-sichuan-peppercorn-chicken.png', name:'Sichuan Chicken Doritos', brand:'Doritos', flavor:'Sichuan Peppercorn Chicken', country:'Taiwan' },
+        { src:'images/COUNTRY%20SNACKS/originals/taiwan/cadina-sweet-potato-chips-plum-powder.png', name:'Sweet Potato Plum Chips', brand:'Cadina', flavor:'Sweet Potato Plum Powder', country:'Taiwan' },
+        { src:'images/COUNTRY%20SNACKS/originals/taiwan/fried-egg-flavor-potato-chips.png', name:'Fried Egg Chips', brand:'Junyuan', flavor:'Fried Egg', country:'Taiwan' },
+        { src:'images/COUNTRY%20SNACKS/originals/taiwan/lays-braised-beef-noodle.png', name:'Braised Beef Noodle', brand:"Lay's", flavor:'Braised Beef Noodle', country:'Taiwan' },
+        { src:'images/COUNTRY%20SNACKS/originals/taiwan/lays-durian.png', name:'Durian Lay\'s', brand:"Lay's", flavor:'Durian', country:'Taiwan' },
+        { src:'images/COUNTRY%20SNACKS/originals/taiwan/lays-roasted-garlic-oyster.png', name:'Roasted Garlic Oyster', brand:"Lay's", flavor:'Roasted Garlic Oyster', country:'Taiwan' },
+        { src:'images/COUNTRY%20SNACKS/originals/taiwan/tryall-protein-chips-stinky-tofu.png', name:'Stinky Tofu Chips', brand:'Tryall', flavor:'Stinky Tofu', country:'Taiwan' },
+        { src:'images/COUNTRY%20SNACKS/originals/taiwan/wei-i-pork-floss.png', name:'Pork Floss', brand:'Wei-I', flavor:'Pork Floss', country:'Taiwan' },
+        { src:'images/COUNTRY%20SNACKS/originals/taiwan/wei-i-tuna-floss.png', name:'Tuna Floss', brand:'Wei-I', flavor:'Tuna Floss', country:'Taiwan' },
+        // USA
+        { src:'images/COUNTRY%20SNACKS/originals/USA/lays-cappuccino.png', name:'Cappuccino Chips', brand:"Lay's", flavor:'Cappuccino', country:'USA' },
+        { src:'images/COUNTRY%20SNACKS/originals/USA/lays-southern-biscuits-gravy.png', name:'Biscuits & Gravy', brand:"Lay's", flavor:'Southern Biscuits & Gravy', country:'USA' },
+        { src:'images/COUNTRY%20SNACKS/originals/USA/lays-nashville-hot-chicken.png', name:'Nashville Hot Chicken', brand:"Lay's", flavor:'Nashville Hot Chicken', country:'USA' },
+        { src:'images/COUNTRY%20SNACKS/originals/USA/lays-new-england-lobster-roll.png', name:'Lobster Roll Chips', brand:"Lay's", flavor:'New England Lobster Roll', country:'USA' },
+        { src:'images/COUNTRY%20SNACKS/originals/USA/lays-flavor-icons-philly-cheesesteak.png', name:'Philly Cheesesteak', brand:"Lay's", flavor:'Philly Cheesesteak', country:'USA' },
+        { src:'images/COUNTRY%20SNACKS/originals/USA/lays-kettle-cooked-everything-bagel-cream-cheese.png', name:'Everything Bagel Lay\'s', brand:"Lay's", flavor:'Everything Bagel Cream Cheese', country:'USA' },
+        { src:'images/COUNTRY%20SNACKS/originals/USA/boulder-canyon-turkey-gravy-kettle-chips.png', name:'Turkey Gravy Chips', brand:'Boulder Canyon', flavor:'Turkey & Gravy', country:'USA' },
+        { src:'images/COUNTRY%20SNACKS/originals/USA/late-july-mexican-street-corn-tortilla-chips.png', name:'Mexican Street Corn', brand:'Late July', flavor:'Mexican Street Corn', country:'USA' },
+        { src:'images/COUNTRY%20SNACKS/originals/USA/miss-vickies-spicy-dill-pickle.png', name:'Spicy Dill Pickle', brand:"Miss Vickie's", flavor:'Spicy Dill Pickle', country:'USA' },
+        { src:'images/COUNTRY%20SNACKS/originals/USA/oreo-watermelon-limited-edition.png', name:'Watermelon Oreo', brand:'Oreo', flavor:'Watermelon', country:'USA' },
+        { src:'images/COUNTRY%20SNACKS/originals/USA/pringles-everything-bagel.png', name:'Everything Bagel Pringles', brand:'Pringles', flavor:'Everything Bagel', country:'USA' },
+        { src:'images/COUNTRY%20SNACKS/originals/USA/utz-kettle-classics-lobster-chips.png', name:'Lobster Chips', brand:'Utz', flavor:'Lobster', country:'USA' },
+      ];
+
+      // Position coin to the RIGHT of slot
+      function positionCoin() {
+        if (coinInserted) return;
+        const sr = slot.getBoundingClientRect();
+        const size = coin.offsetWidth;
+        coin.style.left = (sr.right + 48) + 'px';
+        coin.style.top  = (sr.top + sr.height / 2 - size / 2 + 10) + 'px';
+      }
+      window.addEventListener('load', positionCoin);
+      window.addEventListener('resize', positionCoin);
+      setTimeout(positionCoin, 60);
+
+      // Coin clink on insert
+      function playCoinClink() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          [[0,1300],[0.05,1000],[0.1,800]].forEach(([when,freq]) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.connect(g); g.connect(ctx.destination);
+            o.type = 'sine'; o.frequency.value = freq;
+            g.gain.setValueAtTime(0.22, ctx.currentTime+when);
+            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+when+0.2);
+            o.start(ctx.currentTime+when); o.stop(ctx.currentTime+when+0.22);
+          });
+        } catch(e){}
+      }
+
+      // Classic anticipation drum roll
+      const ROLL_DURATION = 1.5;
+      function playRumble() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const now = ctx.currentTime;
+
+          // White noise buffer
+          const bufLen = Math.ceil(ctx.sampleRate * (ROLL_DURATION + 0.6));
+          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) d[i] = Math.random() * 2 - 1;
+
+          const noise = ctx.createBufferSource();
+          noise.buffer = buf;
+
+          // Low-tuned bandpass — much deeper, less snare crackle
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 180;
+          filter.Q.value = 1.2;
+
+          // Second layer: low-shelf to add body
+          const body = ctx.createBiquadFilter();
+          body.type = 'lowshelf';
+          body.frequency.value = 300;
+          body.gain.value = 10;
+
+          const masterGain = ctx.createGain();
+          noise.connect(filter);
+          filter.connect(body);
+          body.connect(masterGain);
+          masterGain.connect(ctx.destination);
+          noise.start(now);
+          noise.stop(now + ROLL_DURATION + 0.6);
+
+          // Steady hits — slower, more distinct thuds
+          const HIT_INTERVAL = 0.06;
+          const rollEnd = now + ROLL_DURATION;
+          masterGain.gain.setValueAtTime(0, now);
+
+          for (let t = now; t < rollEnd; t += HIT_INTERVAL) {
+            const progress = (t - now) / ROLL_DURATION;
+            const vol = 0.18 + progress * 0.38;
+            masterGain.gain.setValueAtTime(vol, t);
+            masterGain.gain.exponentialRampToValueAtTime(0.001, t + 0.022);
+          }
+
+          // Final loud hit
+          masterGain.gain.setValueAtTime(1.0, rollEnd);
+          masterGain.gain.exponentialRampToValueAtTime(0.001, rollEnd + 0.3);
+
+          // Deep bass boom on final hit
+          const boom = ctx.createOscillator();
+          const boomG = ctx.createGain();
+          boom.connect(boomG); boomG.connect(ctx.destination);
+          boom.frequency.setValueAtTime(120, rollEnd);
+          boom.frequency.exponentialRampToValueAtTime(35, rollEnd + 0.35);
+          boomG.gain.setValueAtTime(0.55, rollEnd);
+          boomG.gain.exponentialRampToValueAtTime(0.001, rollEnd + 0.45);
+          boom.start(rollEnd); boom.stop(rollEnd + 0.5);
+
+        } catch(e){}
+      }
+
+      // Dispense pop sound
+      function playDispense() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          [[0,880,0.18],[0.12,1100,0.14],[0.22,1400,0.1]].forEach(([when,freq,vol]) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.connect(g); g.connect(ctx.destination);
+            o.type='sine'; o.frequency.value=freq;
+            g.gain.setValueAtTime(vol, ctx.currentTime+when);
+            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+when+0.18);
+            o.start(ctx.currentTime+when); o.stop(ctx.currentTime+when+0.2);
+          });
+        } catch(e){}
+      }
+
+      // Show random snack popup
+      function showSnack() {
+        const s = snacks[Math.floor(Math.random() * snacks.length)];
+        popImg.src = s.src;
+        popImg.style.mixBlendMode = s.blend ? 'multiply' : 'normal';
+        popBrand.textContent = s.brand || '';
+        popName.textContent = s.flavor || s.name;
+        popCtry.textContent = s.country;
+        popup.classList.add('visible');
+        playDispense();
+        // Save to library (unique by name)
+        try {
+          const lib = JSON.parse(localStorage.getItem('us_library') || '[]');
+          if (!lib.find(x => x.name === s.name)) {
+            lib.push({ src: s.src, name: s.name, country: s.country, blend: !!s.blend });
+            localStorage.setItem('us_library', JSON.stringify(lib));
+          }
+        } catch(e) {}
+      }
+
+      function closePopup() {
+        popup.classList.remove('visible');
+        coinInserted = false;
+        pushEl.classList.remove('push-ready');
+        coin.style.opacity = '1';
+        positionCoin();
+      }
+      popClose.addEventListener('click', closePopup);
+      popup.addEventListener('click', e => { if (e.target === popup) closePopup(); });
+
+      // PUSH interaction
+      pushEl.addEventListener('click', () => {
+        if (!coinInserted) return;
+        showSnack();
+        slot.classList.remove('slot-accepted');
+      });
+
+      // Ghost drag
+      function createGhost() {
+        ghost = coin.cloneNode(true);
+        ghost.removeAttribute('id');
+        const r = coin.getBoundingClientRect();
+        Object.assign(ghost.style, {
+          position:'fixed', pointerEvents:'none', zIndex:'9999',
+          width:r.width+'px', height:r.height+'px', margin:'0',
+          animation:'none', transition:'none',
+          left:r.left+'px', top:r.top+'px'
+        });
+        document.body.appendChild(ghost);
+        coin.style.opacity = '0.3';
+        dragging = true;
+      }
+
+      function moveGhost(x, y) {
+        if (!ghost) return;
+        ghost.style.left = (x - ghost.offsetWidth/2) + 'px';
+        ghost.style.top  = (y - ghost.offsetHeight/2) + 'px';
+        const sr = slot.getBoundingClientRect();
+        slot.classList.toggle('slot-hover', x>sr.left && x<sr.right && y>sr.top && y<sr.bottom);
+      }
+
+      function endGhost(x, y) {
+        if (!ghost) return;
+        const sr = slot.getBoundingClientRect();
+        const over = x>sr.left && x<sr.right && y>sr.top && y<sr.bottom;
+        slot.classList.remove('slot-hover');
+        if (over) {
+          playCoinClink();
+          const cx=sr.left+sr.width/2, cy=sr.top+sr.height/2;
+          Object.assign(ghost.style, {
+            transition:'all 0.22s ease-in',
+            left:(cx-ghost.offsetWidth/2)+'px', top:(cy-ghost.offsetHeight/2)+'px',
+            transform:'scale(0.05) rotate(90deg)', opacity:'0'
+          });
+          slot.classList.add('slot-accepted');
+          setTimeout(()=>{ ghost.remove(); ghost=null; }, 240);
+          setTimeout(()=>{ slot.classList.remove('slot-accepted'); }, 700);
+          // Hide coin, start drum roll, unlock PUSH after roll finishes
+          setTimeout(()=>{
+            coin.style.opacity = '0';
+            playRumble();
+          }, 200);
+          setTimeout(()=>{
+            coinInserted = true;
+            pushEl.classList.add('push-ready');
+          }, 200 + ROLL_DURATION * 1000 + 150);
+        } else {
+          ghost.remove(); ghost=null; coin.style.opacity='1';
+        }
+        dragging = false;
+      }
+
+      coin.addEventListener('mousedown', e=>{ e.preventDefault(); createGhost(); moveGhost(e.clientX,e.clientY); });
+      document.addEventListener('mousemove', e=>{ if(dragging) moveGhost(e.clientX,e.clientY); });
+      document.addEventListener('mouseup', e=>{ if(dragging) endGhost(e.clientX,e.clientY); });
+      coin.addEventListener('touchstart', e=>{ e.preventDefault(); createGhost(); const t=e.touches[0]; moveGhost(t.clientX,t.clientY); },{passive:false});
+      document.addEventListener('touchmove', e=>{ if(!dragging)return; e.preventDefault(); const t=e.touches[0]; moveGhost(t.clientX,t.clientY); },{passive:false});
+      document.addEventListener('touchend', e=>{ if(!dragging)return; const t=e.changedTouches[0]; endGhost(t.clientX,t.clientY); });
+    })();
+  </script>
+
+  <!-- Share basket popup -->
+  <div class="share-popup" id="sharePopup">
+    <div class="share-card">
+      <div class="share-card-title">Share your basket</div>
+      <div class="share-preview-placeholder" id="sharePreviewWrap">
+        <span id="sharePreviewMsg">Generating preview…</span>
+        <img id="sharePreviewImg" class="share-preview" style="display:none" src="" alt="basket preview" />
+      </div>
+      <div class="share-options">
+        <button class="share-opt" id="shareIG">
+          <div class="share-opt-icon" style="background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </div>
+          <span class="share-opt-label">Instagram</span>
+        </button>
+        <button class="share-opt" id="shareIMsg">
+          <div class="share-opt-icon" style="background:#34C759">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+          </div>
+          <span class="share-opt-label">iMessage</span>
+        </button>
+        <button class="share-opt" id="sharePhoto">
+          <div class="share-opt-icon" style="background:#F2F2F7;border:1px solid rgba(0,0,0,0.08)">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6A6660" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </div>
+          <span class="share-opt-label">Save Photo</span>
+        </button>
+      </div>
+      <button class="share-close" id="shareClose">close</button>
+    </div>
+  </div>
+
+  <!-- Suggest a snack popup -->
+  <div class="suggest-popup" id="suggestPopup">
+    <div class="suggest-card">
+      <div class="suggest-card-title">Suggest a Snack</div>
+      <div class="suggest-card-sub">Know a great local snack I should add? Tell me about it.</div>
+      <div id="suggestForm">
+        <div class="suggest-field">
+          <label class="suggest-label">Snack name</label>
+          <input class="suggest-input" id="sSnack" type="text" placeholder="e.g. Salted Egg Doritos" />
+        </div>
+        <div class="suggest-field">
+          <label class="suggest-label">Country</label>
+          <input class="suggest-input" id="sCountry" type="text" placeholder="e.g. Taiwan" />
+        </div>
+        <div class="suggest-field">
+          <label class="suggest-label">Brand</label>
+          <input class="suggest-input" id="sBrand" type="text" placeholder="e.g. Doritos" />
+        </div>
+        <button class="suggest-submit" id="suggestSubmit">Submit suggestion</button>
+      </div>
+      <div class="suggest-success" id="suggestSuccess">
+        <div class="suggest-success-icon">✓</div>
+        <div class="suggest-success-text">Thanks! I'll look it up next time<br>I'm in a supermarket aisle.</div>
+      </div>
+      <button class="suggest-close" id="suggestClose">close</button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const popup   = document.getElementById('suggestPopup');
+      const closeBtn= document.getElementById('suggestClose');
+      const form    = document.getElementById('suggestForm');
+      const success = document.getElementById('suggestSuccess');
+      const submitBtn = document.getElementById('suggestSubmit');
+
+      const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwW4cvWsDOOMVREjGE53PB7wB8lnyISverZRZRHIdDZoJZRQxq6gSQay-mokIQj78EgcQ/exec';
+
+      document.querySelectorAll('.suggest-trigger').forEach(btn => btn.addEventListener('click', openSuggest));
+      function openSuggest() {
+        popup.classList.add('visible');
+        form.style.display = '';
+        success.style.display = 'none';
+        document.getElementById('sSnack').value = '';
+        document.getElementById('sCountry').value = '';
+        document.getElementById('sBrand').value = '';
+      }
+
+      function close() { popup.classList.remove('visible'); }
+      closeBtn.addEventListener('click', close);
+      popup.addEventListener('click', e => { if (e.target === popup) close(); });
+
+      submitBtn.addEventListener('click', async () => {
+        const snack   = document.getElementById('sSnack').value.trim();
+        const country = document.getElementById('sCountry').value.trim();
+        const brand   = document.getElementById('sBrand').value.trim();
+        if (!snack || !country) return;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending…';
+
+        // no-cors: response is opaque, can't read status — fire and assume success
+        try {
+          await fetch(SHEET_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ snack, country, brand, date: new Date().toISOString() })
+          });
+        } catch(e) {}
+
+        form.style.display = 'none';
+        success.style.display = 'flex';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit suggestion';
+      });
+    })();
+  </script>
+
+  <script>
+    // Basket library
+    const libGrid       = document.getElementById('libGrid');
+    const libEmpty      = document.getElementById('libEmpty');
+    const libSearch     = document.getElementById('libSearch');
+    const bLayer        = document.getElementById('basketSnacksLayer');
+    const basketCaption = document.querySelector('.basket-caption');
+    const chips         = [...document.querySelectorAll('.lib-chip')];
+
+    // Each item: { name, src, blend, x, y, rotation, scale, zIndex }
+    let basketItems   = [];
+    let activeCountry = 'All';
+    let searchQuery   = '';
+
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        chips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeCountry = chip.dataset.country;
+        renderLibrary();
+      });
+    });
+
+    libSearch.addEventListener('input', () => {
+      searchQuery = libSearch.value.trim().toLowerCase();
+      renderLibrary();
+    });
+
+    function inBasketByName(name) { return basketItems.some(b => b.name === name); }
+
+    function renderLibrary() {
+      let lib = [];
+      try { lib = JSON.parse(localStorage.getItem('us_library') || '[]'); } catch(e) {}
+      let filtered = lib;
+      if (activeCountry !== 'All') filtered = filtered.filter(s => s.country === activeCountry);
+      if (searchQuery) filtered = filtered.filter(s => s.name.toLowerCase().includes(searchQuery));
+
+      [...libGrid.querySelectorAll('.lib-item')].forEach(el => el.remove());
+      if (filtered.length === 0) {
+        libEmpty.style.display = '';
+        libEmpty.textContent = lib.length === 0 ? 'Unlock snacks from the machine!' : 'No matches found.';
+        return;
+      }
+      libEmpty.style.display = 'none';
+      filtered.forEach(s => {
+        const el = document.createElement('div');
+        el.className = 'lib-item' + (inBasketByName(s.name) ? ' in-basket' : '');
+        el.innerHTML = `<img src="${s.src}" style="mix-blend-mode:${s.blend?'multiply':'normal'}" /><div class="lib-item-name">${s.name}</div>`;
+        el.addEventListener('click', () => toggleBasket(s, el));
+        el.setAttribute('draggable', 'true');
+        el.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text/plain', s.name);
+          e.dataTransfer.effectAllowed = 'copy';
+        });
+        libGrid.appendChild(el);
+      });
+      renderBasket();
+    }
+
+    function makeBasketItem(s) {
+      return {
+        name: s.name, src: s.src, blend: !!s.blend,
+        x: 50 + Math.random() * 110,
+        y: 55 + Math.random() * 80,
+        rotation: (Math.random() - 0.5) * 20,
+        scale: 1,
+        zIndex: basketItems.length + 1,
+        isNew: true
+      };
+    }
+
+    function toggleBasket(s, el) {
+      const idx = basketItems.findIndex(b => b.name === s.name);
+      if (idx === -1) {
+        basketItems.push(makeBasketItem(s));
+        el.classList.add('in-basket');
+      } else {
+        basketItems.splice(idx, 1);
+        el.classList.remove('in-basket');
+      }
+      renderBasket();
+    }
+
+    // Drag-and-drop from library onto basket canvas
+    const basketCanvas = document.querySelector('.basket-canvas');
+    const basketStage  = document.querySelector('.basket-stage');
+    basketCanvas.addEventListener('dragover', e => {
+      e.preventDefault();
+      basketStage.classList.add('drag-over');
+    });
+    basketCanvas.addEventListener('dragleave', e => {
+      if (!basketCanvas.contains(e.relatedTarget)) basketStage.classList.remove('drag-over');
+    });
+    basketCanvas.addEventListener('drop', e => {
+      e.preventDefault();
+      basketStage.classList.remove('drag-over');
+      const name = e.dataTransfer.getData('text/plain');
+      if (!name || inBasketByName(name)) return;
+      let lib = [];
+      try { lib = JSON.parse(localStorage.getItem('us_library') || '[]'); } catch(e) {}
+      const s = lib.find(item => item.name === name);
+      if (!s) return;
+      basketItems.push(makeBasketItem(s));
+      const libEl = [...libGrid.querySelectorAll('.lib-item')].find(
+        el => el.querySelector('.lib-item-name')?.textContent === name
+      );
+      if (libEl) libEl.classList.add('in-basket');
+      renderBasket();
+    });
+
+    // Clear basket button
+    document.getElementById('basketClear').addEventListener('click', () => {
+      basketItems = [];
+      [...libGrid.querySelectorAll('.lib-item.in-basket')].forEach(el => el.classList.remove('in-basket'));
+      renderBasket();
+    });
+
+    // Share basket button
+    (function() {
+      const sharePopup  = document.getElementById('sharePopup');
+      const shareClose  = document.getElementById('shareClose');
+      const previewWrap = document.getElementById('sharePreviewWrap');
+      let capturedBlob  = null;
+
+      // Show a live DOM clone of the basket-stage as the preview — no network requests, always correct
+      function showLivePreview() {
+        previewWrap.querySelectorAll('.basket-clone').forEach(el => el.remove());
+        const previewImg = document.getElementById('sharePreviewImg');
+        if (previewImg) previewImg.style.display = 'none';
+        const msg = document.getElementById('sharePreviewMsg');
+        if (msg) msg.style.display = 'none';
+
+        const stage = document.querySelector('.basket-stage');
+        if (!stage) return;
+
+        const clone = stage.cloneNode(true);
+        clone.className = 'basket-clone';
+        // Strip interactive chrome — keep only visual elements
+        clone.querySelectorAll(
+          '.basket-snack-toolbar, .basket-rotate-handle, .basket-resize-handle, .basket-snack-dashed'
+        ).forEach(el => el.remove());
+
+        // Scale the 300×398 stage to fill the square preview container
+        const PW = previewWrap.offsetWidth || 236;
+        const ratio = PW / 300;
+        clone.style.cssText = `
+          position: absolute; top: 50%; left: 50%;
+          width: 300px; height: 398px;
+          transform: translate(-50%, -50%) scale(${ratio});
+          transform-origin: center center;
+          pointer-events: none;
+          filter: none;
+        `;
+        previewWrap.style.position = 'relative';
+        previewWrap.appendChild(clone);
+      }
+
+      // Generate a PNG blob by drawing from already-loaded <img> elements (no network needed)
+      async function generateBlob() {
+        const W = 300, H = 398, DPR = window.devicePixelRatio || 2;
+        const canvas = document.createElement('canvas');
+        canvas.width  = W * DPR;
+        canvas.height = H * DPR;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(DPR, DPR);
+
+        ctx.fillStyle = '#E8E4E0';
+        ctx.fillRect(0, 0, W, H);
+
+        // Care package background (translateY 20px matches CSS)
+        const bgImg = document.querySelector('.basket-img');
+        if (bgImg && bgImg.complete) {
+          try { ctx.drawImage(bgImg, 0, 20, W, H); } catch(_) {}
+        }
+
+        // Snacks sorted by z-index
+        const wraps = [...document.querySelectorAll('#basketSnacksLayer .basket-snack-wrap')];
+        wraps.sort((a, b) => (parseInt(a.style.zIndex) || 0) - (parseInt(b.style.zIndex) || 0));
+        for (const wrap of wraps) {
+          const imgEl = wrap.querySelector('.basket-snack-img');
+          if (!imgEl || !imgEl.complete) continue;
+          const t  = wrap.style.transform;
+          const rot = parseFloat((t.match(/rotate\(([^d]+)deg\)/) || [,'0'])[1]);
+          const sc  = parseFloat((t.match(/scale\(([^)]+)\)/)     || [,'1'])[1]);
+          const x   = parseFloat(wrap.style.left) || 0;
+          const y   = parseFloat(wrap.style.top)  || 0;
+          ctx.save();
+          ctx.translate(x + 50, y + 54);
+          ctx.rotate(rot * Math.PI / 180);
+          ctx.scale(sc, sc);
+          if (imgEl.style.mixBlendMode === 'multiply') ctx.globalCompositeOperation = 'multiply';
+          try { ctx.drawImage(imgEl, -50, -54, 100, 108); } catch(_) {}
+          ctx.restore();
+        }
+
+        return new Promise((res, rej) => {
+          canvas.toBlob(b => b ? res(b) : rej(new Error('null blob')), 'image/png');
+        });
+      }
+
+      async function openShare() {
+        sharePopup.classList.add('visible');
+        capturedBlob = null;
+        showLivePreview();
+        // Attempt blob generation in background (may fail if canvas is tainted in Chrome)
+        try { capturedBlob = await generateBlob(); } catch(_) {}
+      }
+
+      document.getElementById('basketShareLib').addEventListener('click', openShare);
+
+      function closeShare() {
+        sharePopup.classList.remove('visible');
+        previewWrap.querySelectorAll('.basket-clone').forEach(el => el.remove());
+      }
+      shareClose.addEventListener('click', closeShare);
+      sharePopup.addEventListener('click', e => { if (e.target === sharePopup) closeShare(); });
+
+      function download() {
+        if (!capturedBlob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(capturedBlob);
+        a.download = 'my-snack-basket.png';
+        a.click();
+      }
+
+      document.getElementById('sharePhoto').addEventListener('click', download);
+
+      document.getElementById('shareIG').addEventListener('click', async () => {
+        if (!capturedBlob) { window.open('https://www.instagram.com/', '_blank'); return; }
+        const file = new File([capturedBlob], 'my-snack-basket.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: 'My Snack Basket' }); } catch(_) {}
+        } else {
+          download();
+          window.open('https://www.instagram.com/', '_blank');
+        }
+      });
+
+      document.getElementById('shareIMsg').addEventListener('click', async () => {
+        if (!capturedBlob) {
+          const a = document.createElement('a'); a.href = 'imessage://'; a.click(); return;
+        }
+        const file = new File([capturedBlob], 'my-snack-basket.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: 'My Snack Basket' }); } catch(_) {}
+        } else {
+          download();
+          const a = document.createElement('a'); a.href = 'imessage://'; a.click();
+        }
+      });
+    })();
+
+    // Deselect all wraps when clicking empty space in the layer
+    bLayer.addEventListener('mousedown', e => {
+      if (!e.target.closest('.basket-snack-wrap')) deselectAll();
+    });
+
+    function deselectAll() {
+      [...bLayer.querySelectorAll('.basket-snack-wrap.selected')].forEach(w => w.classList.remove('selected'));
+    }
+
+    function applyTransform(wrap, s) {
+      wrap.style.left      = s.x + 'px';
+      wrap.style.top       = s.y + 'px';
+      wrap.style.transform = `rotate(${s.rotation}deg) scale(${s.scale})`;
+      wrap.style.zIndex    = s.zIndex;
+    }
+
+    function startDragMove(e, s, wrap) {
+      const lr = bLayer.getBoundingClientRect();
+      const offX = e.clientX - lr.left - s.x;
+      const offY = e.clientY - lr.top  - s.y;
+      function onMove(e) {
+        s.x = e.clientX - lr.left - offX;
+        s.y = e.clientY - lr.top  - offY;
+        wrap.style.left = s.x + 'px';
+        wrap.style.top  = s.y + 'px';
+      }
+      function onUp() {
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+      }
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    }
+
+    function startDragRotate(e, s, wrap) {
+      e.preventDefault();
+      const r   = wrap.getBoundingClientRect();
+      const cx  = r.left + r.width / 2;
+      const cy  = r.top  + r.height / 2;
+      const a0  = Math.atan2(e.clientY - cy, e.clientX - cx);
+      const r0  = s.rotation;
+      function onMove(e) {
+        const a = Math.atan2(e.clientY - cy, e.clientX - cx);
+        s.rotation = r0 + (a - a0) * (180 / Math.PI);
+        wrap.style.transform = `rotate(${s.rotation}deg) scale(${s.scale})`;
+      }
+      function onUp() {
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+      }
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    }
+
+    function startDragResize(e, s, wrap) {
+      e.preventDefault();
+      const r   = wrap.getBoundingClientRect();
+      const d0  = Math.hypot(e.clientX - r.left, e.clientY - r.top) || 1;
+      const s0  = s.scale;
+      function onMove(e) {
+        const d = Math.hypot(e.clientX - r.left, e.clientY - r.top);
+        s.scale = Math.max(0.3, Math.min(3, s0 * d / d0));
+        wrap.style.transform = `rotate(${s.rotation}deg) scale(${s.scale})`;
+      }
+      function onUp() {
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+      }
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+    }
+
+    function renderBasket() {
+      bLayer.innerHTML = '';
+      if (basketCaption) basketCaption.style.display = basketItems.length === 0 ? '' : 'none';
+
+      [...basketItems].sort((a, b) => a.zIndex - b.zIndex).forEach(s => {
+        const wrap = document.createElement('div');
+        wrap.className = 'basket-snack-wrap' + (s.isNew ? ' snack-new' : '');
+        if (s.isNew) s.isNew = false;
+        applyTransform(wrap, s);
+
+        const img = document.createElement('img');
+        img.className = 'basket-snack-img';
+        img.src = s.src;
+        img.style.mixBlendMode = s.blend ? 'multiply' : 'normal';
+        img.draggable = false;
+
+        const dashed = document.createElement('div');
+        dashed.className = 'basket-snack-dashed';
+
+        const toolbar = document.createElement('div');
+        toolbar.className = 'basket-snack-toolbar';
+        toolbar.innerHTML =
+          `<button class="basket-tool-btn" data-act="up"     title="Bring forward">↑</button>` +
+          `<button class="basket-tool-btn" data-act="down"   title="Send backward">↓</button>` +
+          `<div class="basket-tool-sep"></div>` +
+          `<button class="basket-tool-btn" data-act="remove" title="Remove">✕</button>`;
+
+        const rotHandle = document.createElement('div');
+        rotHandle.className = 'basket-rotate-handle';
+        rotHandle.textContent = '↺';
+
+        const resHandle = document.createElement('div');
+        resHandle.className = 'basket-resize-handle';
+
+        wrap.append(dashed, img, toolbar, rotHandle, resHandle);
+        bLayer.appendChild(wrap);
+
+        // Select + drag-move on wrap mousedown
+        wrap.addEventListener('mousedown', e => {
+          if (e.target.closest('.basket-snack-toolbar') || e.target === rotHandle || e.target === resHandle) return;
+          e.stopPropagation();
+          deselectAll();
+          wrap.classList.add('selected');
+          startDragMove(e, s, wrap);
+        });
+
+        // Toolbar button actions
+        toolbar.addEventListener('mousedown', e => e.stopPropagation());
+        toolbar.addEventListener('click', e => {
+          const act = e.target.dataset.act;
+          if (act === 'up')     { s.zIndex++; renderBasket(); }
+          if (act === 'down')   { s.zIndex = Math.max(1, s.zIndex - 1); renderBasket(); }
+          if (act === 'remove') {
+            basketItems = basketItems.filter(b => b !== s);
+            const libEl = [...libGrid.querySelectorAll('.lib-item')].find(
+              el => el.querySelector('.lib-item-name')?.textContent === s.name
+            );
+            if (libEl) libEl.classList.remove('in-basket');
+            renderBasket();
+          }
+        });
+
+        // Rotate handle
+        rotHandle.addEventListener('mousedown', e => {
+          e.stopPropagation();
+          deselectAll();
+          wrap.classList.add('selected');
+          startDragRotate(e, s, wrap);
+        });
+
+        // Resize handle
+        resHandle.addEventListener('mousedown', e => {
+          e.stopPropagation();
+          deselectAll();
+          wrap.classList.add('selected');
+          startDragResize(e, s, wrap);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

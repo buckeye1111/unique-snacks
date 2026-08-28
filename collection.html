@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unique Snacks — Collection</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body {
+      overflow-y: auto;
+      height: auto;
+      min-height: 100vh;
+    }
+    .collection-stage {
+      justify-content: flex-start;
+      align-items: center;
+      padding: 1.5rem 3rem 4rem;
+      overflow: visible;
+    }
+    .collection-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px 24px;
+      width: 100%;
+      max-width: 900px;
+      padding-top: 8px;
+    }
+    .section-header {
+      grid-column: 1 / -1;
+      font-family: Inter, sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #9A9690;
+      padding: 24px 0 4px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      margin-bottom: 4px;
+    }
+    .section-header:first-child {
+      padding-top: 8px;
+    }
+    .collection-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+    }
+    .item-num {
+      align-self: flex-start;
+      font-family: Inter, sans-serif;
+      font-size: 0.6rem;
+      font-weight: 600;
+      color: #B8B4B0;
+      letter-spacing: 0.05em;
+      line-height: 1;
+    }
+    .collection-item img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.12));
+    }
+    .collection-item img.blend {
+      mix-blend-mode: multiply;
+      filter: none;
+    }
+    .item-label {
+      font-family: Inter, sans-serif;
+      font-size: 0.62rem;
+      font-weight: 400;
+      color: #6A6660;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .collection-item.locked img {
+      filter: blur(5px) brightness(0.72);
+      opacity: 0.7;
+    }
+    .collection-item.locked .item-label {
+      display: none;
+    }
+    .lock-overlay {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .collection-item.locked .lock-overlay { display: block; }
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-brand">Unique Snacks</div>
+    <div class="topbar-right">
+      <div class="nav-slider-track">
+        <div class="nav-slider-indicator"></div>
+        <button class="nav-option" data-href="index.html">Machine</button>
+        <button class="nav-option active" data-href="collection.html">Collection</button>
+      </div>
+      <div class="country-bar">
+        <button class="country-opt active" data-country="all">All</button>
+        <button class="country-opt" data-country="australia">Australia</button>
+        <button class="country-opt" data-country="indonesia">Indonesia</button>
+        <button class="country-opt" data-country="singapore">Singapore</button>
+        <button class="country-opt" data-country="taiwan">Taiwan</button>
+        <button class="country-opt" data-country="usa">USA</button>
+      </div>
+    </div>
+  </nav>
+  <div class="stage collection-stage">
+    <div class="collection-grid">
+
+      <div class="section-header" data-country="australia">Australia</div>
+      <div class="collection-item" data-country="australia">
+        <span class="item-num">01.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/australia/timtam-black-forest-gelato-messina.png" alt="Tim Tam Black Forest" />
+        <span class="item-label">Tim Tam Black Forest</span>
+      </div>
+      <div class="collection-item" data-country="australia">
+        <span class="item-num">02.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/australia/cheezels-original-cheese.png" alt="Cheezels" />
+        <span class="item-label">Cheezels</span>
+      </div>
+      <div class="collection-item" data-country="australia">
+        <span class="item-num">03.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/australia/smiths-lamington-limited-edition.png" alt="Smith's Lamington" />
+        <span class="item-label">Smith's Lamington</span>
+      </div>
+      <div class="collection-item" data-country="australia">
+        <span class="item-num">04.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/australia/smiths-chicken.png" alt="Smith's Chicken" />
+        <span class="item-label">Smith's Chicken</span>
+      </div>
+      <div class="collection-item" data-country="australia">
+        <span class="item-num">05.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/australia/ccs-fourntwenty-meat-pie.png" alt="CC's Meat Pie" />
+        <span class="item-label">CC's Meat Pie</span>
+      </div>
+      <div class="collection-item" data-country="australia">
+        <span class="item-num">06.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/australia/burger-rings.png" alt="Burger Rings" />
+        <span class="item-label">Burger Rings</span>
+      </div>
+      <div class="collection-item" data-country="australia">
+        <span class="item-num">07.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/australia/arnotts-shapes-chicken-crimpy.png" alt="Shapes Chicken Crimpy" />
+        <span class="item-label">Shapes Chicken Crimpy</span>
+      </div>
+      <div class="collection-item" data-country="australia">
+        <span class="item-num">08.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/australia/arnotts-shapes-vegemite-cheese.png" alt="Shapes Vegemite & Cheese" />
+        <span class="item-label">Shapes Vegemite &amp; Cheese</span>
+      </div>
+      <div class="collection-item" data-country="australia">
+        <span class="item-num">09.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/australia/jumpys-salt-vinegar.png" alt="Jumpy's Salt & Vinegar" />
+        <span class="item-label">Jumpy's Salt &amp; Vinegar</span>
+      </div>
+      <div class="collection-item" data-country="australia">
+        <span class="item-num">10.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/australia/uncle-tobys-lesnak-cheesy-vegemite.png" alt="Le Snak Cheesy Vegemite" />
+        <span class="item-label">Le Snak Cheesy Vegemite</span>
+      </div>
+
+      <div class="section-header" data-country="indonesia">Indonesia</div>
+      <div class="collection-item" data-country="indonesia">
+        <span class="item-num">11.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/indonesia/kopiko-coffee.png" alt="Kopiko" />
+        <span class="item-label">Kopiko</span>
+      </div>
+      <div class="collection-item" data-country="indonesia">
+        <span class="item-num">12.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/indonesia/indomie-mi-goreng-rendang.png" alt="Indomie Rendang" />
+        <span class="item-label">Indomie Rendang</span>
+      </div>
+      <div class="collection-item" data-country="indonesia">
+        <span class="item-num">13.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/indonesia/indomie-premium-curly-fried-noodle-salted-egg.png" alt="Indomie Salted Egg" />
+        <span class="item-label">Indomie Salted Egg</span>
+      </div>
+      <div class="collection-item" data-country="indonesia">
+        <span class="item-num">14.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/indonesia/chitato-indomie-goreng.png" alt="Chitato" />
+        <span class="item-label">Chitato</span>
+      </div>
+      <div class="collection-item" data-country="indonesia">
+        <span class="item-num">15.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/indonesia/astro-goods-keripik-singkong-balado.png" alt="Keripik Singkong" />
+        <span class="item-label">Keripik Singkong</span>
+      </div>
+      <div class="collection-item" data-country="indonesia">
+        <span class="item-num">16.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/indonesia/feast-beef-rendang-potato-chips.png" alt="Beef Rendang Chips" />
+        <span class="item-label">Beef Rendang Chips</span>
+      </div>
+      <div class="collection-item" data-country="indonesia">
+        <span class="item-num">17.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/indonesia/dodol-durian.png" alt="Dodol Durian" />
+        <span class="item-label">Dodol Durian</span>
+      </div>
+      <div class="collection-item" data-country="indonesia">
+        <span class="item-num">18.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/indonesia/narata-keripik-salak.png" alt="Keripik Salak" />
+        <span class="item-label">Keripik Salak</span>
+      </div>
+      <div class="collection-item" data-country="indonesia">
+        <span class="item-num">19.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/indonesia/qsnack-charcoal-jengkol-chips.png" alt="Charcoal Jengkol" />
+        <span class="item-label">Charcoal Jengkol</span>
+      </div>
+      <div class="collection-item" data-country="indonesia">
+        <span class="item-num">20.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/indonesia/roni-crispy-macaroni-extra-spicy.png" alt="Crispy Macaroni" />
+        <span class="item-label">Crispy Macaroni</span>
+      </div>
+      <div class="collection-item" data-country="indonesia">
+        <span class="item-num">21.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/indonesia/woh-tempeh-chips.png" alt="Tempeh Chips" />
+        <span class="item-label">Tempeh Chips</span>
+      </div>
+
+      <div class="section-header" data-country="singapore">Singapore</div>
+      <div class="collection-item" data-country="singapore">
+        <span class="item-num">22.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/singapore/fairprice-black-pepper-crab-potato-chips.png" alt="Black Pepper Crab" />
+        <span class="item-label">Black Pepper Crab</span>
+      </div>
+      <div class="collection-item" data-country="singapore">
+        <span class="item-num">23.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/singapore/calbee-singapore-chilli-crab-potato-chips.png" alt="Chilli Crab" />
+        <span class="item-label">Chilli Crab</span>
+      </div>
+      <div class="collection-item" data-country="singapore">
+        <span class="item-num">24.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/singapore/feast-singapore-laksa-potato-chips.png" alt="Singapore Laksa" />
+        <span class="item-label">Singapore Laksa</span>
+      </div>
+      <div class="collection-item" data-country="singapore">
+        <span class="item-num">25.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/singapore/fragrance-crispy-fish-skin-original.png" alt="Crispy Fish Skin" />
+        <span class="item-label">Crispy Fish Skin</span>
+      </div>
+      <div class="collection-item" data-country="singapore">
+        <span class="item-num">26.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/singapore/crustys-singapore-chicken-rice-potato-chips.png" alt="Chicken Rice Chips" />
+        <span class="item-label">Chicken Rice Chips</span>
+      </div>
+      <div class="collection-item" data-country="singapore">
+        <span class="item-num">27.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/singapore/feast-hainanese-chicken-rice-potato-chips.png" alt="Hainanese Chicken Rice" />
+        <span class="item-label">Hainanese Chicken Rice</span>
+      </div>
+      <div class="collection-item" data-country="singapore">
+        <span class="item-num">28.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/singapore/fairprice-nonya-prawn-rolls.png" alt="Nonya Prawn Rolls" />
+        <span class="item-label">Nonya Prawn Rolls</span>
+      </div>
+      <div class="collection-item" data-country="singapore">
+        <span class="item-num">29.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/singapore/kantin-lab-nasi-lemak-potato-chips.png" alt="Nasi Lemak Chips" />
+        <span class="item-label">Nasi Lemak Chips</span>
+      </div>
+      <div class="collection-item" data-country="singapore">
+        <span class="item-num">30.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/singapore/nonya-empire-extra-spicy-shrimp-roll.png" alt="Spicy Shrimp Roll" />
+        <span class="item-label">Spicy Shrimp Roll</span>
+      </div>
+      <div class="collection-item" data-country="singapore">
+        <span class="item-num">31.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/singapore/pastry-hut-sambal-peanut-anchovies-tapioca-chips.png" alt="Sambal Peanut Tapioca" />
+        <span class="item-label">Sambal Peanut Tapioca</span>
+      </div>
+      <div class="collection-item" data-country="singapore">
+        <span class="item-num">32.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/singapore/premium-anchovies-fillet-ikan-bilis.png" alt="Ikan Bilis" />
+        <span class="item-label">Ikan Bilis</span>
+      </div>
+      <div class="collection-item" data-country="singapore">
+        <span class="item-num">33.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/singapore/regent-pandan-cake.png" alt="Pandan Cake" />
+        <span class="item-label">Pandan Cake</span>
+      </div>
+
+      <div class="section-header" data-country="taiwan">Taiwan</div>
+      <div class="collection-item" data-country="taiwan">
+        <span class="item-num">34.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/taiwan/calbee-braised-pork-rice-potato-chips.png" alt="Braised Pork Rice" />
+        <span class="item-label">Braised Pork Rice</span>
+      </div>
+      <div class="collection-item" data-country="taiwan">
+        <span class="item-num">35.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/taiwan/hsia-wei-hsien-shrimp-strips-original.png" alt="Shrimp Strips" />
+        <span class="item-label">Shrimp Strips</span>
+      </div>
+      <div class="collection-item" data-country="taiwan">
+        <span class="item-num">36.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/taiwan/doritos-century-egg.png" alt="Century Egg Doritos" />
+        <span class="item-label">Century Egg Doritos</span>
+      </div>
+      <div class="collection-item" data-country="taiwan">
+        <span class="item-num">37.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/taiwan/doritos-coriander.png" alt="Coriander Doritos" />
+        <span class="item-label">Coriander Doritos</span>
+      </div>
+      <div class="collection-item" data-country="taiwan">
+        <span class="item-num">38.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/taiwan/doritos-sichuan-peppercorn-chicken.png" alt="Sichuan Chicken Doritos" />
+        <span class="item-label">Sichuan Chicken Doritos</span>
+      </div>
+      <div class="collection-item" data-country="taiwan">
+        <span class="item-num">39.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/taiwan/cadina-sweet-potato-chips-plum-powder.png" alt="Sweet Potato Plum Chips" />
+        <span class="item-label">Sweet Potato Plum Chips</span>
+      </div>
+      <div class="collection-item" data-country="taiwan">
+        <span class="item-num">40.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/taiwan/fried-egg-flavor-potato-chips.png" alt="Fried Egg Chips" />
+        <span class="item-label">Fried Egg Chips</span>
+      </div>
+      <div class="collection-item" data-country="taiwan">
+        <span class="item-num">41.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/taiwan/lays-braised-beef-noodle.png" alt="Braised Beef Noodle" />
+        <span class="item-label">Braised Beef Noodle</span>
+      </div>
+      <div class="collection-item" data-country="taiwan">
+        <span class="item-num">42.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/taiwan/lays-durian.png" alt="Durian Lay's" />
+        <span class="item-label">Durian Lay's</span>
+      </div>
+      <div class="collection-item" data-country="taiwan">
+        <span class="item-num">43.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/taiwan/lays-roasted-garlic-oyster.png" alt="Roasted Garlic Oyster" />
+        <span class="item-label">Roasted Garlic Oyster</span>
+      </div>
+      <div class="collection-item" data-country="taiwan">
+        <span class="item-num">44.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/taiwan/tryall-protein-chips-stinky-tofu.png" alt="Stinky Tofu Chips" />
+        <span class="item-label">Stinky Tofu Chips</span>
+      </div>
+      <div class="collection-item" data-country="taiwan">
+        <span class="item-num">45.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/taiwan/wei-i-pork-floss.png" alt="Pork Floss" />
+        <span class="item-label">Pork Floss</span>
+      </div>
+      <div class="collection-item" data-country="taiwan">
+        <span class="item-num">46.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/taiwan/wei-i-tuna-floss.png" alt="Tuna Floss" />
+        <span class="item-label">Tuna Floss</span>
+      </div>
+
+      <div class="section-header" data-country="usa">USA</div>
+      <div class="collection-item" data-country="usa">
+        <span class="item-num">47.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/USA/lays-cappuccino.png" alt="Cappuccino Chips" />
+        <span class="item-label">Cappuccino Chips</span>
+      </div>
+      <div class="collection-item" data-country="usa">
+        <span class="item-num">48.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/USA/lays-southern-biscuits-gravy.png" alt="Biscuits & Gravy" />
+        <span class="item-label">Biscuits &amp; Gravy</span>
+      </div>
+      <div class="collection-item" data-country="usa">
+        <span class="item-num">49.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/USA/lays-nashville-hot-chicken.png" alt="Nashville Hot Chicken" />
+        <span class="item-label">Nashville Hot Chicken</span>
+      </div>
+      <div class="collection-item" data-country="usa">
+        <span class="item-num">50.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/USA/lays-new-england-lobster-roll.png" alt="Lobster Roll Chips" />
+        <span class="item-label">Lobster Roll Chips</span>
+      </div>
+      <div class="collection-item" data-country="usa">
+        <span class="item-num">51.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/USA/lays-flavor-icons-philly-cheesesteak.png" alt="Philly Cheesesteak" />
+        <span class="item-label">Philly Cheesesteak</span>
+      </div>
+      <div class="collection-item" data-country="usa">
+        <span class="item-num">52.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/USA/lays-kettle-cooked-everything-bagel-cream-cheese.png" alt="Everything Bagel Lay's" />
+        <span class="item-label">Everything Bagel Lay's</span>
+      </div>
+      <div class="collection-item" data-country="usa">
+        <span class="item-num">53.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/USA/boulder-canyon-turkey-gravy-kettle-chips.png" alt="Turkey Gravy Chips" />
+        <span class="item-label">Turkey Gravy Chips</span>
+      </div>
+      <div class="collection-item" data-country="usa">
+        <span class="item-num">54.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/USA/late-july-mexican-street-corn-tortilla-chips.png" alt="Mexican Street Corn" />
+        <span class="item-label">Mexican Street Corn</span>
+      </div>
+      <div class="collection-item" data-country="usa">
+        <span class="item-num">55.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/USA/miss-vickies-spicy-dill-pickle.png" alt="Spicy Dill Pickle" />
+        <span class="item-label">Spicy Dill Pickle</span>
+      </div>
+      <div class="collection-item" data-country="usa">
+        <span class="item-num">56.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/USA/oreo-watermelon-limited-edition.png" alt="Watermelon Oreo" />
+        <span class="item-label">Watermelon Oreo</span>
+      </div>
+      <div class="collection-item" data-country="usa">
+        <span class="item-num">57.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/USA/pringles-everything-bagel.png" alt="Everything Bagel Pringles" />
+        <span class="item-label">Everything Bagel Pringles</span>
+      </div>
+      <div class="collection-item" data-country="usa">
+        <span class="item-num">58.</span>
+        <img src="images/COUNTRY%20SNACKS/originals/USA/utz-kettle-classics-lobster-chips.png" alt="Lobster Chips" />
+        <span class="item-label">Lobster Chips</span>
+      </div>
+
+    </div>
+  </div>
+  <script>
+    const indicator = document.querySelector('.nav-slider-indicator');
+    const options = [...document.querySelectorAll('.nav-option')];
+
+    function moveIndicator(opt) {
+      indicator.style.left = options.indexOf(opt) === 0 ? '0' : '50%';
+    }
+
+    const active = document.querySelector('.nav-option.active');
+    if (active) moveIndicator(active);
+
+    options.forEach(opt => {
+      opt.addEventListener('click', () => {
+        moveIndicator(opt);
+        options.forEach(o => o.classList.remove('active'));
+        opt.classList.add('active');
+        const href = opt.dataset.href;
+        if (href) setTimeout(() => window.location.href = href, 260);
+      });
+    });
+  </script>
+  <script>
+    (function() {
+      // Sync library version with index.html
+      if (localStorage.getItem('us_lib_v') !== '3') {
+        localStorage.removeItem('us_library');
+        localStorage.setItem('us_lib_v', '3');
+      }
+
+      let lib = [];
+      try { lib = JSON.parse(localStorage.getItem('us_library') || '[]'); } catch(e) {}
+      const unlockedSrcs = new Set(lib.map(item => decodeURIComponent(item.src)));
+
+      document.querySelectorAll('.collection-item').forEach(item => {
+        const img = item.querySelector('img');
+        if (!img) return;
+        const src = decodeURIComponent(img.getAttribute('src'));
+        if (!unlockedSrcs.has(src)) {
+          item.classList.add('locked');
+          const overlay = document.createElement('div');
+          overlay.className = 'lock-overlay';
+          overlay.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+          item.appendChild(overlay);
+        }
+      });
+    })();
+  </script>
+  <script>
+    (function() {
+      const opts = [...document.querySelectorAll('.country-opt')];
+      const grid = document.querySelector('.collection-grid');
+      opts.forEach(opt => {
+        opt.addEventListener('click', () => {
+          opts.forEach(o => o.classList.remove('active'));
+          opt.classList.add('active');
+          const country = opt.dataset.country;
+          [...grid.children].forEach(el => {
+            if (country === 'all') {
+              el.style.display = '';
+            } else {
+              el.style.display = el.dataset.country === country ? '' : 'none';
+            }
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
