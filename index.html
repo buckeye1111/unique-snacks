@@ -641,8 +641,6 @@
       }
 
       /* Basket page: basket on top, horizontal snack strip at bottom */
-      .basket-tabs { display: none; }
-
       #basketView { flex-direction: column-reverse; }
       #basketView.active { display: flex; }
 
@@ -831,11 +829,6 @@
 
   <!-- Basket view -->
   <div id="basketView">
-    <!-- Mobile tab bar -->
-    <div class="basket-tabs" id="basketTabs">
-      <button class="basket-tab active" data-tab="library">Library</button>
-      <button class="basket-tab" data-tab="basket">Basket</button>
-    </div>
     <!-- Left: Snack Library -->
     <div class="lib-panel" id="libPanel">
       <div class="lib-top">
