@@ -1031,16 +1031,16 @@
         { src:'images/COUNTRY%20SNACKS/originals/USA/utz-kettle-classics-lobster-chips.png', name:'Lobster Chips', brand:'Utz', flavor:'Lobster', country:'USA' },
       ];
 
-      // Position coin beside the slot — left on mobile (more room), right on desktop
+      // Position coin to the right of the slot; smaller gap on mobile so it stays on-screen
       function positionCoin() {
         if (coinInserted) return;
         const sr   = slot.getBoundingClientRect();
         const size = coin.offsetWidth;
         const mob  = window.innerWidth <= 680;
-        let left = mob ? sr.left - size - 14 : sr.right + 48;
+        let left = sr.right + (mob ? 8 : 48);
         let top  = sr.top + sr.height / 2 - size / 2 + (mob ? 0 : 10);
-        // Clamp to viewport
-        const pad = 8;
+        // Clamp to viewport so it never goes off-screen
+        const pad = 6;
         coin.style.left = Math.max(pad, Math.min(left, window.innerWidth  - size - pad)) + 'px';
         coin.style.top  = Math.max(pad, Math.min(top,  window.innerHeight - size - pad)) + 'px';
       }
