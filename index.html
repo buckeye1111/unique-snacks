@@ -619,17 +619,26 @@
       /* VM page: smaller title so auto-scale has less work to do */
       .vm-title, .vm-subtitle { font-size: 2.8rem; }
 
-      /* Suggest button fixed to viewport bottom, dedication text hidden */
+      /* Suggest button + dedication fixed to viewport bottom */
       .stage-corner {
         position: fixed;
-        bottom: 16px;
+        bottom: 14px;
         left: 50%;
         transform: translateX(-50%);
         display: flex;
+        flex-direction: column;
         align-items: center;
+        gap: 7px;
         z-index: 50;
+        width: 90vw;
       }
-      .stage-note { display: none; }
+      .stage-note {
+        display: block;
+        font-size: 0.55rem;
+        color: #B0ACA8;
+        text-align: center;
+        line-height: 1.5;
+      }
 
       /* Basket page: stack vertically */
       #basketView { flex-direction: column; }
@@ -1705,7 +1714,9 @@
         wrap.style.transform = 'none';
         const topbar    = document.querySelector('.topbar');
         const topbarH   = topbar ? topbar.offsetHeight : 0;
-        const available = (window.innerHeight - topbarH) * 0.92;
+        const isMobile  = window.innerWidth <= 680;
+        const bottomRes = isMobile ? 90 : 0; // reserve space for fixed bottom bar
+        const available = (window.innerHeight - topbarH - bottomRes) * 0.94;
         const natural   = wrap.scrollHeight;
         if (natural > available) {
           wrap.style.transform = `scale(${available / natural})`;
