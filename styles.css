@@ -490,4 +490,8 @@ body {
   .country-opt {
     font-size: 0.72rem;
   }
+  .site-disclaimer {
+    font-size: 0.42rem;
+    padding: 6px 16px 10px;
+  }
 }
